@@ -59,3 +59,21 @@ After changing anything in `frontend/`, run `npm run build` to refresh `src/main
 | `GET /api/duels`, `GET /api/duels/rivals`, `GET /api/duels/options`, `POST /api/duels` | arena, rivals, deck options, challenge |
 | `GET /api/duels/{id}`, `POST /api/duels/{id}/respond`, `POST /api/duels/{id}/pick` | one duel, accept or decline, choose the rival's book |
 | `GET/POST /api/duels/{id}/play` | get my 5 questions, send my answers |
+
+## Part 6: community feed, admin panel, bonus modes
+
+- **Feed** (`/feed`). Posts, comments and cheers (likes). A medal can be shared from the quiz result and a duel win from the duel result
+  (**Share to feed**). Authors delete their own posts and comments; an admin can delete any of them. Tabs: *For you*, *Your activity*.
+- **Weekly leaderboard** (bonus, in the feed sidebar). XP from habits and quiz medals, Monday to Sunday. `GET /api/leaderboard/weekly`.
+- **Streak Duel** (bonus, tab in the arena). Each player keeps one of their habits for 7 days, more completed days wins 50 XP.
+  The result is settled the next time the list is opened. `GET/POST /api/streak-duels`, `POST /api/streak-duels/{id}/respond`.
+- **Admin panel** (`/admin`, role ADMIN): overview, books and quiz questions, achievements, drop chances and item statistics,
+  players (send Armor or Sword), feed moderation.
+
+| Endpoint | What |
+|---|---|
+| `GET /api/feed?scope=all|mine&page=0`, `POST /api/feed/posts`, `POST /api/feed/share`, `DELETE /api/feed/posts/{id}` | feed |
+| `POST /api/feed/posts/{id}/like`, `GET/POST /api/feed/posts/{id}/comments`, `DELETE /api/feed/comments/{id}` | cheers, comments |
+| `GET /api/leaderboard/weekly` | weekly XP ranking |
+| `GET /api/streak-duels`, `/players`, `/habits`, `POST /api/streak-duels`, `POST /api/streak-duels/{id}/respond` | streak duels |
+| `GET /api/admin/overview`, `/books`, `/achievements`, `/items`, `/users` (+ `POST`, `PUT`, `DELETE` for books and achievements) | admin |

@@ -31,6 +31,11 @@ export default function Nav() {
             <Icon name={icon} />{label}
           </NavLink>
         ))}
+        {user.role === 'ADMIN' && (
+          <NavLink to="/admin" className={({ isActive }) => (isActive ? 'active' : '')}>
+            <Icon name="lock" />Admin
+          </NavLink>
+        )}
       </nav>
       <div className="nav-right">
         <Link to="/achievements" className="bell" title="Achievements"><Icon name="bell" /></Link>

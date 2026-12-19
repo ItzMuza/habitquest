@@ -39,7 +39,7 @@ public class SecurityConfig {
                 // React app: the page shell and its files are public, the data is not
                 .requestMatchers("/", "/index.html", "/login", "/register", "/assets/**",
                         "/favicon.svg", "/dashboard", "/library", "/library/**", "/arena", "/feed",
-                        "/profile", "/achievements", "/inventory", "/arena/**").permitAll()
+                        "/profile", "/achievements", "/inventory", "/arena/**", "/admin").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated()

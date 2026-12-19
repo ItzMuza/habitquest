@@ -42,6 +42,7 @@ async function request(method, url, { json, form } = {}) {
 export const api = {
   get: (url) => request('GET', url),
   post: (url, json) => request('POST', url, { json: json ?? {} }),
+  put: (url, json) => request('PUT', url, { json: json ?? {} }),
   del: (url) => request('DELETE', url),
   login: (username, password) => request('POST', '/login', { form: { username, password } }),
   logout: () => request('POST', '/logout'),

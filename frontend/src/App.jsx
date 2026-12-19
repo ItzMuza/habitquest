@@ -8,7 +8,8 @@ import Library from './pages/Library';
 import Quiz from './pages/Quiz';
 import Profile from './pages/Profile';
 import Achievements from './pages/Achievements';
-import ComingSoon from './pages/ComingSoon';
+import Feed from './pages/Feed';
+import Admin from './pages/Admin';
 import Inventory from './pages/Inventory';
 import Arena from './pages/Arena';
 import DuelPage from './pages/DuelPage';
@@ -47,7 +48,8 @@ export default function App() {
         <Route path="/arena/:id" element={<DuelPage />} />
         <Route path="/arena/:id/play" element={<DuelPlay />} />
         <Route path="/inventory" element={<Inventory />} />
-        <Route path="/feed" element={<ComingSoon title="Community Feed" />} />
+        <Route path="/feed" element={<Feed />} />
+        <Route path="/admin" element={<Admin />} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
