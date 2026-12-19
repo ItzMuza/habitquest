@@ -23,3 +23,6 @@ out/
 
 ### Local settings with passwords - never commit ###
 application-local.properties
+
+### React frontend ###
+frontend/node_modules/
