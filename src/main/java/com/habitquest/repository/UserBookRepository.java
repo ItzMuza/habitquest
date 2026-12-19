@@ -25,4 +25,6 @@ public interface UserBookRepository extends JpaRepository<UserBook, Long> {
 
     @Query("select ub from UserBook ub join fetch ub.book where ub.user = :user and ub.medal is not null order by ub.medalAt desc, ub.id desc")
     List<UserBook> findWithMedal(@Param("user") AppUser user);
+
+    boolean existsByBook(Book book);
 }

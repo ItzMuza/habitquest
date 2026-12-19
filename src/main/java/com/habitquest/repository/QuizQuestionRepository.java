@@ -10,4 +10,6 @@ public interface QuizQuestionRepository extends JpaRepository<QuizQuestion, Long
     List<QuizQuestion> findByBookId(Long bookId);
 
     long countByBookId(Long bookId);
+
+    void deleteByBookId(Long bookId);
 }

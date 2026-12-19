@@ -16,4 +16,6 @@ public interface UserItemRepository extends JpaRepository<UserItem, Long> {
     List<UserItem> findByIdInAndUser(Collection<Long> ids, AppUser user);
 
     List<UserItem> findByDuel(Duel duel);
+
+    long countByTypeAndStatus(ItemType type, ItemStatus status);
 }
