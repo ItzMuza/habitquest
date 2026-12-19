@@ -9,6 +9,7 @@ import MedalIcon from '../components/MedalIcon';
 import Mascot from '../components/Mascot';
 import ProgressBar from '../components/ProgressBar';
 import ItemIcon from '../components/ItemIcon';
+import ShareButton from '../components/ShareButton';
 
 const MESSAGES = {
   GOLD: 'Perfect! Every answer was right.',
@@ -177,6 +178,9 @@ export default function Quiz() {
 
           <div className="btn-row center-row">
             <button className="btn btn-secondary" onClick={() => navigate('/library')}>Back to library</button>
+            {result.passed && (
+              <ShareButton kind="MEDAL" refId={Number(id)} title={`${result.medalLabel} medal for ${quiz.title}`} />
+            )}
             {result.passed && <button className="btn btn-primary" onClick={() => navigate('/profile')}>See my medals</button>}
           </div>
         </section>

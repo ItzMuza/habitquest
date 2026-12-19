@@ -7,6 +7,7 @@ import ItemIcon from '../components/ItemIcon';
 import Mascot from '../components/Mascot';
 import MedalIcon from '../components/MedalIcon';
 import Field from '../components/Field';
+import ShareButton from '../components/ShareButton';
 import { Stake, timeLeft } from './Arena';
 
 const secs = (ms) => (ms / 1000).toFixed(1) + ' s';
@@ -237,7 +238,12 @@ export function ResultPanel({ d, them }) {
       {d.droppedItem && d.iWon && (
         <div className="drop"><ItemIcon type={d.droppedItem} size={40} /><b>You found {d.droppedItem === 'ARMOR' ? 'an Armor' : 'a Sword'}!</b></div>
       )}
-      <Link className="btn btn-secondary" to="/arena">Back to the arena</Link>
+      <div className="btn-row center-row">
+        {d.status === 'FINISHED' && d.iWon && (
+          <ShareButton kind="DUEL" refId={d.id} title={`Your win against ${them.username}`} />
+        )}
+        <Link className="btn btn-secondary" to="/arena">Back to the arena</Link>
+      </div>
     </section>
   );
 }
