@@ -1,0 +1,25 @@
+HELP.md
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+
+### VS Code / Eclipse ###
+.vscode/
+.classpath
+.project
+.settings/
+.apt_generated
+
+### macOS ###
+.DS_Store
+
+### Local settings with passwords - never commit ###
+application-local.properties

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign up')}"></head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-side">
+    <th:block th:replace="~{fragments/icons :: mascot}"></th:block>
+    <h2>Your little quest starts here.</h2>
+    <p>Create an account and meet your Questling.</p>
+  </div>
+  <form class="card auth-card" th:action="@{/register}" th:object="${registerForm}" method="post">
+    <div class="brand"><span class="brand-mark"><th:block th:replace="~{fragments/icons :: icon('star')}"></th:block></span><span>HabitQuest</span></div>
+    <h1>Create account</h1>
+    <p class="muted">Start building habits and winning duels.</p>
+
+    <label for="username">Username</label>
+    <input id="username" type="text" th:field="*{username}">
+    <div class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+
+    <label for="email">Email</label>
+    <input id="email" type="email" th:field="*{email}">
+    <div class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+
+    <label for="password">Password</label>
+    <input id="password" type="password" th:field="*{password}">
+    <div class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+
+    <button type="submit" class="btn btn-primary full">Sign up</button>
+    <div class="switch">Already have an account? <a th:href="@{/login}">Log in</a></div>
+  </form>
+</div>
+</body>
+</html>

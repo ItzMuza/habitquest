@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Log in')}"></head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-side">
+    <th:block th:replace="~{fragments/icons :: mascot}"></th:block>
+    <h2>Build habits. Read books. Win duels.</h2>
+    <p>Small steps, real magic.</p>
+  </div>
+  <form class="card auth-card" th:action="@{/login}" method="post">
+    <div class="brand"><span class="brand-mark"><th:block th:replace="~{fragments/icons :: icon('star')}"></th:block></span><span>HabitQuest</span></div>
+    <h1>Welcome back</h1>
+    <p class="muted">Log in to continue your streak.</p>
+
+    <div class="msg bad" th:if="${param.error}">Wrong username or password.</div>
+    <div class="msg ok" th:if="${param.logout}">You have been logged out.</div>
+    <div class="msg ok" th:if="${param.registered}">Account created! You can log in now.</div>
+
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" autofocus required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required>
+
+    <button type="submit" class="btn btn-primary full">Log in</button>
+    <div class="switch">No account? <a th:href="@{/register}">Sign up</a></div>
+  </form>
+</div>
+</body>
+</html>
