@@ -5,6 +5,7 @@
 <header th:replace="~{fragments/layout :: navbar('dashboard')}"></header>
 
 <main class="page">
+  <div class="toast" th:if="${toast != null}" th:text="${toast}">Done</div>
   <div class="page-head">
     <div>
       <div class="eyebrow" th:text="${d.todayLabel}">MONDAY, NOVEMBER 2</div>
@@ -97,6 +98,38 @@
         </div>
         <div class="bar"><div class="bar-fill" th:style="'width:' + ${d.progressPercent} + '%'"></div></div>
         <div class="muted small" th:text="${d.xpToNext} + ' XP until your next adventure'">550 XP until your next adventure</div>
+      </section>
+
+      <!-- Next chapter -->
+      <section class="card">
+        <div class="card-head">
+          <h3>Your next chapter</h3>
+          <a class="link" th:href="@{/library}">Library →</a>
+        </div>
+        <th:block th:if="${reading.currentBook != null}" th:with="ub=${reading.currentBook}">
+          <div class="next-body">
+            <div th:replace="~{fragments/book :: cover(${ub.book})}"></div>
+            <div class="next-info">
+              <div class="habit-name" th:text="${ub.book.title}">Atomic Habits</div>
+              <div class="muted small" th:text="${ub.book.author}">James Clear</div>
+              <div class="small purple"><b th:text="'Page ' + ${ub.currentPage} + ' of ' + ${ub.book.totalPages}">Page 186 of 320</b></div>
+              <div class="bar thin"><div class="bar-fill" th:style="'width:' + ${ub.progressPercent} + '%'"></div></div>
+              <div class="muted small" th:text="${ub.progressPercent} + '% complete'">58% complete</div>
+            </div>
+          </div>
+          <div class="next-bottle">
+            <div>
+              <div class="habit-name" th:text="${reading.minutesToday} + ' / ' + ${reading.goal} + ' minutes today'">18 / 30 minutes today</div>
+              <div class="muted small" th:text="${reading.minutesLeft > 0} ? ${reading.minutesLeft} + ' more minutes to fill your bottle' : 'Your bottle is full!'">12 more minutes</div>
+            </div>
+            <th:block th:replace="~{fragments/icons :: bottle(${reading.bottlePercent})}"></th:block>
+          </div>
+          <a class="btn btn-primary" th:href="@{/library/{id}/log(id=${ub.id})}"><th:block th:replace="~{fragments/icons :: icon('plus')}"></th:block>Log reading</a>
+        </th:block>
+        <div class="empty" th:if="${reading.currentBook == null}">
+          <p>No book in progress.</p>
+          <a class="btn btn-secondary" th:href="@{/library/add}">Add a book</a>
+        </div>
       </section>
 
       <!-- Streak -->

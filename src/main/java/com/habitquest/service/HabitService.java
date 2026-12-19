@@ -6,6 +6,7 @@ import com.habitquest.model.Habit;
 import com.habitquest.model.HabitLog;
 import com.habitquest.repository.HabitLogRepository;
 import com.habitquest.repository.HabitRepository;
+import com.habitquest.repository.ReadingLogRepository;
 import com.habitquest.util.LevelUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ public class HabitService {
 
     private final HabitRepository habitRepository;
     private final HabitLogRepository logRepository;
+    private final ReadingLogRepository readingLogRepository;
     private final UserService userService;
 
     // ---------- CRUD ----------
@@ -117,6 +119,8 @@ public class HabitService {
         int done = (int) rows.stream().filter(HabitRow::isDone).count();
 
         Set<LocalDate> activeDays = new HashSet<>(logRepository.findLogDates(user, today.minusDays(365)));
+        // Days with logged reading also count as "showing up"
+        activeDays.addAll(readingLogRepository.findLogDates(user, today.minusDays(365)));
 
         List<DayCell> week = new ArrayList<>();
         for (int i = 6; i >= 0; i--) {
