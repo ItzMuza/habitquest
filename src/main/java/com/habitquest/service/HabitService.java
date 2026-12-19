@@ -1,5 +1,6 @@
 package com.habitquest.service;
 
+import com.habitquest.api.dto.AchievementDto;
 import com.habitquest.dto.*;
 import com.habitquest.model.AppUser;
 import com.habitquest.model.Habit;
@@ -8,6 +9,7 @@ import com.habitquest.repository.HabitLogRepository;
 import com.habitquest.repository.HabitRepository;
 import com.habitquest.repository.ReadingLogRepository;
 import com.habitquest.util.LevelUtil;
+import com.habitquest.util.StreakUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +29,7 @@ public class HabitService {
     private final HabitLogRepository logRepository;
     private final ReadingLogRepository readingLogRepository;
     private final UserService userService;
+    private final AchievementService achievementService;
 
     // ---------- CRUD ----------
 
@@ -81,9 +84,12 @@ public class HabitService {
 
     // ---------- Completing habits ----------
 
-    /** Checks today's habit, or un-checks it if it was already done (and takes the XP back). */
+    /**
+     * Checks today's habit, or un-checks it if it was already done (and takes the XP back).
+     * Returns the achievements that this action unlocked (empty when un-checking).
+     */
     @Transactional
-    public void toggleToday(AppUser user, Long habitId) {
+    public List<AchievementDto> toggleToday(AppUser user, Long habitId) {
         Habit habit = getOwned(user, habitId);
         LocalDate today = LocalDate.now();
         Optional<HabitLog> existing = logRepository.findByHabitAndLogDate(habit, today);
@@ -91,6 +97,7 @@ public class HabitService {
         if (existing.isPresent()) {
             logRepository.delete(existing.get());
             userService.addXp(user.getId(), -existing.get().getXpEarned());
+            return List.of();
         } else {
             HabitLog log = new HabitLog();
             log.setHabit(habit);
@@ -98,6 +105,7 @@ public class HabitService {
             log.setXpEarned(habit.getXpReward());
             logRepository.save(log);
             userService.addXp(user.getId(), habit.getXpReward());
+            return achievementService.checkAndUnlock(user);
         }
     }
 
@@ -137,7 +145,7 @@ public class HabitService {
                 .todayLabel(today.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.ENGLISH)))
                 .username(user.getUsername())
                 .rows(rows).doneCount(done).totalCount(rows.size()).remaining(rows.size() - done)
-                .streak(streak(activeDays, today))
+                .streak(StreakUtil.current(activeDays, today))
                 .week(week)
                 .weekCompleted(logRepository.countBetween(user, today.minusDays(6), today))
                 .level(level).levelTitle(LevelUtil.titleFor(level)).xp(xp)
@@ -145,16 +153,5 @@ public class HabitService {
                 .xpToNext(LevelUtil.XP_PER_LEVEL - into)
                 .progressPercent(into * 100 / LevelUtil.XP_PER_LEVEL)
                 .build();
-    }
-
-    /** Days in a row with at least one completed habit. Today does not break the streak until it is over. */
-    private int streak(Set<LocalDate> activeDays, LocalDate today) {
-        LocalDate cursor = activeDays.contains(today) ? today : today.minusDays(1);
-        int count = 0;
-        while (activeDays.contains(cursor)) {
-            count++;
-            cursor = cursor.minusDays(1);
-        }
-        return count;
     }
 }

@@ -1,5 +1,6 @@
 package com.habitquest.service;
 
+import com.habitquest.api.dto.AchievementDto;
 import com.habitquest.dto.BookForm;
 import com.habitquest.dto.LibraryView;
 import com.habitquest.dto.ReadingSummary;
@@ -32,6 +33,10 @@ public class LibraryService {
     private final UserBookRepository userBookRepository;
     private final ReadingLogRepository readingLogRepository;
     private final UserService userService;
+    private final AchievementService achievementService;
+
+    /** Result of saving a reading session: a message and the achievements it unlocked. */
+    public record LogResult(String message, List<AchievementDto> unlocked) {}
 
     // ---------- Shelf ----------
 
@@ -99,7 +104,7 @@ public class LibraryService {
 
     /** Saves a reading session and returns a short message for the user. */
     @Transactional
-    public String logReading(AppUser user, Long userBookId, int minutes, int newPage) {
+    public LogResult logReading(AppUser user, Long userBookId, int minutes, int newPage) {
         UserBook ub = getOwned(user, userBookId);
         if (ub.isFinished()) {
             throw new IllegalStateException("This book is already finished");
@@ -136,7 +141,7 @@ public class LibraryService {
             ub.setFinishedAt(today);
             ub.setXpAwarded(BOOK_FINISHED_XP);
             xp += BOOK_FINISHED_XP;
-            msg.append(" You finished \"").append(ub.getBook().getTitle()).append("\"!");
+            msg.append(" You finished \"").append(ub.getBook().getTitle()).append("\"! Take the quiz to earn a medal.");
         }
         userBookRepository.save(ub);
 
@@ -144,7 +149,7 @@ public class LibraryService {
             userService.addXp(user.getId(), xp);
             msg.append(" +").append(xp).append(" XP");
         }
-        return msg.toString();
+        return new LogResult(msg.toString(), achievementService.checkAndUnlock(user));
     }
 
     // ---------- Views ----------
