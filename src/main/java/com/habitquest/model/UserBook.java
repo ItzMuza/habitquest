@@ -42,6 +42,13 @@ public class UserBook {
     @Column(nullable = false)
     private int xpAwarded = 0;
 
+    /** Best medal from the quiz, or null while the book has no medal yet. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private Medal medal;
+
+    private LocalDate medalAt;
+
     public int getProgressPercent() {
         if (status == ReadingStatus.FINISHED) return 100;
         int total = book.getTotalPages();
@@ -51,4 +58,7 @@ public class UserBook {
     public boolean isReading() { return status == ReadingStatus.READING; }
     public boolean isWanted() { return status == ReadingStatus.WANT_TO_READ; }
     public boolean isFinished() { return status == ReadingStatus.FINISHED; }
+
+    /** Finished and no medal yet: the quiz can be taken. */
+    public boolean isQuizAvailable() { return isFinished() && medal == null; }
 }

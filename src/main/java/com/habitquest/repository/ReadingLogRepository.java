@@ -16,4 +16,13 @@ public interface ReadingLogRepository extends JpaRepository<ReadingLog, Long> {
 
     @Query("select distinct r.logDate from ReadingLog r where r.user = :user and r.logDate >= :from")
     List<LocalDate> findLogDates(@Param("user") AppUser user, @Param("from") LocalDate from);
+
+    @Query("select coalesce(sum(r.minutes), 0) from ReadingLog r where r.user = :user")
+    long sumAllMinutes(@Param("user") AppUser user);
+
+    @Query("select coalesce(sum(r.minutes), 0) from ReadingLog r where r.user = :user and r.logDate between :from and :to")
+    long sumMinutesBetween(@Param("user") AppUser user, @Param("from") LocalDate from, @Param("to") LocalDate to);
+
+    @Query("select r.logDate, sum(r.minutes) from ReadingLog r where r.user = :user and r.logDate >= :from group by r.logDate")
+    List<Object[]> minutesPerDay(@Param("user") AppUser user, @Param("from") LocalDate from);
 }

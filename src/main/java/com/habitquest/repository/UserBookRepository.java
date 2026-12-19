@@ -19,4 +19,10 @@ public interface UserBookRepository extends JpaRepository<UserBook, Long> {
     Optional<UserBook> findOwned(@Param("id") Long id, @Param("user") AppUser user);
 
     boolean existsByUserAndBook(AppUser user, Book book);
+
+    @Query("select count(ub) from UserBook ub where ub.user = :user and ub.status = com.habitquest.model.ReadingStatus.FINISHED")
+    long countFinished(@Param("user") AppUser user);
+
+    @Query("select ub from UserBook ub join fetch ub.book where ub.user = :user and ub.medal is not null order by ub.medalAt desc, ub.id desc")
+    List<UserBook> findWithMedal(@Param("user") AppUser user);
 }
