@@ -29,4 +29,8 @@ public interface HabitLogRepository extends JpaRepository<HabitLog, Long> {
 
     @Query("select count(l) from HabitLog l where l.habit.user = :user")
     long countAll(@Param("user") AppUser user);
+
+    /** [userId, XP earned from habits] for everybody in a date range (weekly leaderboard). */
+    @Query("select l.habit.user.id, sum(l.xpEarned) from HabitLog l where l.logDate between :from and :to group by l.habit.user.id")
+    List<Object[]> xpByUserBetween(@Param("from") LocalDate from, @Param("to") LocalDate to);
 }

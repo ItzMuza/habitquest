@@ -8,6 +8,7 @@ import Mascot from '../components/Mascot';
 import Modal from '../components/Modal';
 import Field from '../components/Field';
 import MedalIcon from '../components/MedalIcon';
+import StreakDuels from '../components/StreakDuels';
 
 export const ACTION_TEXT = {
   RESPOND: 'Answer challenge',
@@ -102,6 +103,7 @@ export default function Arena() {
           <button className={tab === 'mine' ? 'active' : ''} onClick={() => setTab('mine')}>My duels</button>
           <button className={tab === 'rivals' ? 'active' : ''} onClick={() => setTab('rivals')}>Find a rival</button>
           <button className={tab === 'past' ? 'active' : ''} onClick={() => setTab('past')}>Past duels</button>
+          <button className={tab === 'streak' ? 'active' : ''} onClick={() => setTab('streak')}>Streak duels</button>
         </div>
         {yourTurn > 0 && <span className="pill pill-coral">{yourTurn} waiting for you</span>}
       </div>
@@ -115,6 +117,8 @@ export default function Arena() {
           {tab === 'past' && (data.past.length === 0
             ? <section className="card empty"><p>Finished duels will show up here.</p></section>
             : data.past.map((d) => <DuelCard key={d.id} d={d} onOpen={open} />))}
+
+          {tab === 'streak' && <StreakDuels onXpChanged={refresh} />}
 
           {tab === 'rivals' && (
             <section className="card">
