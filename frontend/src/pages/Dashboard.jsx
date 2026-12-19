@@ -11,6 +11,7 @@ import ProgressBar from '../components/ProgressBar';
 import Modal from '../components/Modal';
 import Field from '../components/Field';
 import LogReadingModal from '../components/LogReadingModal';
+import ItemIcon from '../components/ItemIcon';
 
 const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
@@ -28,8 +29,29 @@ export default function Dashboard() {
 
   const toggle = async (id) => {
     const res = await api.post(`/api/habits/${id}/toggle`);
+    if (res.swordUsed) toast.success(`Sword used! Double XP: +${res.xpEarned} XP`);
     toast.achievements(res.newAchievements);
     await Promise.all([load(), refresh()]);
+  };
+
+  const useArmor = async (missedId) => {
+    try {
+      await api.post(`/api/habits/missed/${missedId}/armor`);
+      toast.success('Armor used. Your XP is back and the day counts for your streak.');
+    } catch (e) {
+      toast.success(e instanceof ApiError ? e.message : 'Something went wrong.');
+    }
+    await Promise.all([load(), refresh()]);
+  };
+
+  const activateSword = async () => {
+    try {
+      await api.post('/api/items/sword/activate');
+      toast.success('Sword ready! The next habit you complete gives double XP.');
+    } catch (e) {
+      toast.success(e instanceof ApiError ? e.message : 'Something went wrong.');
+    }
+    await load();
   };
 
   const book = d.reading.currentBook;
@@ -44,6 +66,25 @@ export default function Dashboard() {
         </div>
         <button className="btn btn-primary" onClick={() => setAddHabit(true)}><Icon name="plus" />Add habit</button>
       </div>
+
+      {d.missed.length > 0 && (
+        <section className="missed-banner">
+          <div className="eyebrow coral">MISSED HABITS</div>
+          <p className="muted small">Each missed habit costs XP. Armor gives it back and keeps the day in your streak.</p>
+          {d.missed.map((m) => (
+            <div className="missed-row" key={m.id}>
+              <span className="habit-icon"><Icon name={m.icon} /></span>
+              <div className="grow">
+                <b>{m.habitName}</b>
+                <div className="muted small">Missed on {new Date(m.date + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })} · −{m.penalty} XP</div>
+              </div>
+              <button className="btn btn-coral btn-sm" disabled={d.items.armor === 0} onClick={() => useArmor(m.id)}>
+                {d.items.armor === 0 ? 'No Armor' : 'Use Armor'}
+              </button>
+            </div>
+          ))}
+        </section>
+      )}
 
       <div className="grid">
         <div className="col">
@@ -80,7 +121,7 @@ export default function Dashboard() {
                     <div className="habit-name">{h.name}</div>
                     {h.description && <div className="muted small">{h.description}</div>}
                   </div>
-                  <span className="xp">+{h.xpReward} XP</span>
+                  <span className="xp">{d.items.swordArmed > 0 && !h.done ? `+${h.xpReward * 2} XP (x2)` : `+${h.xpReward} XP`}</span>
                   <button className={`check ${h.done ? 'checked' : ''}`} onClick={() => toggle(h.id)}
                           aria-label={h.done ? 'Undo' : 'Mark as done'}>
                     {h.done && <Icon name="check" />}
@@ -123,6 +164,17 @@ export default function Dashboard() {
             </div>
             <ProgressBar percent={d.progressPercent} />
             <div className="muted small">{d.xpToNext} XP until your next adventure</div>
+          </section>
+
+          <section className="card">
+            <div className="card-head"><h3>Your items</h3><Link className="link" to="/inventory">Inventory →</Link></div>
+            <div className="items-row">
+              <div className="item-mini"><ItemIcon type="ARMOR" size={34} /><b>{d.items.armor}</b><span className="muted small">Armor</span></div>
+              <div className="item-mini"><ItemIcon type="SWORD" size={34} /><b>{d.items.sword}</b><span className="muted small">Sword</span></div>
+            </div>
+            {d.items.swordArmed > 0
+              ? <div className="pill pill-gold">Sword ready: your next habit gives double XP</div>
+              : <button className="btn btn-secondary btn-sm" disabled={d.items.sword === 0} onClick={activateSword}>Activate Sword</button>}
           </section>
 
           <section className="card">

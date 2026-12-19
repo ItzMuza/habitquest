@@ -294,3 +294,60 @@ button.btn:disabled{opacity:.5;cursor:not-allowed}
 .chart-bar.today{background:var(--purple)}
 .week-foot{display:flex;justify-content:space-between;align-items:center}
 .empty .bottle{margin-bottom:8px}
+
+/* ---------- Part 5: items, missed habits, duel arena ---------- */
+.coral{color:var(--coral)}
+.grow{flex:1;min-width:0}
+.ml{margin-left:8px}.mt{margin-top:10px}.block{display:block}
+.btn-coral{background:var(--coral);color:#fff}.btn-coral:hover{background:#C9451F}
+.btn:disabled{opacity:.5;cursor:default}
+.pill-coral{background:#FFE9E3;color:#B23B1B}
+
+.missed-banner{background:#FFF0EA;border:1px solid #FFD9CC;border-radius:var(--radius);padding:18px 22px;margin-bottom:24px}
+.missed-banner p{margin:4px 0 10px}
+.missed-row{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid #FFD9CC}
+
+.items-row{display:flex;gap:28px;margin:12px 0 16px}
+.item-mini{display:flex;align-items:center;gap:8px}.item-mini b{font-size:22px;color:var(--deep)}
+
+.stats.three{grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){.stats.three{grid-template-columns:1fr}}
+.item-stat{display:flex;gap:16px;align-items:flex-start}
+.small-num{font-size:30px;margin:0 0 4px}
+.lock-ico{font-size:30px;width:44px;text-align:center}
+.item-list{list-style:none;margin:0;padding:0}
+.item-list li{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+
+.eyebrow.coral{color:var(--coral)}
+.banner-coral{background:#FFF0EA;margin-bottom:24px;flex-wrap:wrap}
+.banner-coral h2{color:var(--deep)}
+.score{text-align:right}.score b{display:block;font-size:34px;font-weight:800;color:var(--coral)}
+
+.duel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.duel-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.versus{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;margin:18px 0}
+.versus .side{display:flex;align-items:center;gap:12px}
+.versus .side.right{flex-direction:row-reverse;text-align:right}
+.avatar-lg{width:48px;height:48px;font-size:16px;flex:none}
+.avatar.alt{background:#E3F6EF;color:var(--green)}
+.vs{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#FFE9E3;color:var(--coral);font-weight:800;font-size:13px}
+.stake{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;vertical-align:middle}
+.bets{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line)}
+
+.rival-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.rules{margin:10px 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:#4B4770}
+.more-than-win{background:var(--lav);box-shadow:none}
+
+.decks{display:flex;flex-direction:column;gap:18px}
+.deck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:8px}
+.deck-grid.one{grid-template-columns:1fr}
+.deck-card{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:#fff;font:inherit;color:var(--ink);cursor:pointer}
+.deck-card.selected{border-color:var(--purple);background:var(--lav)}
+.deck-card.static{cursor:default}
+.deck-card.marked{border-color:var(--coral);background:#FFF0EA}
+
+.timer{font-weight:800;font-size:22px;color:var(--purple)}
+.timer.hot{color:var(--coral)}
+.score-row{display:flex;justify-content:center;gap:40px;margin:10px 0}
+.score-row b{font-size:30px;color:var(--deep)}
+.drop{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--lav);border-radius:14px;padding:12px 18px;margin:12px 0}

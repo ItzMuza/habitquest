@@ -3,6 +3,7 @@ package com.habitquest.seed;
 import com.habitquest.model.*;
 import com.habitquest.repository.AchievementRepository;
 import com.habitquest.repository.BookRepository;
+import com.habitquest.repository.DropRuleRepository;
 import com.habitquest.repository.QuizQuestionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
@@ -27,12 +28,26 @@ public class DataSeeder implements CommandLineRunner {
     private final AchievementRepository achievementRepository;
     private final BookRepository bookRepository;
     private final QuizQuestionRepository questionRepository;
+    private final DropRuleRepository dropRuleRepository;
 
     @Override
     @Transactional
     public void run(String... args) {
         seedAchievements();
         seedBooks();
+        seedDropRules();
+    }
+
+    // ---------- Item drop chances (an admin can change them: PUT /api/admin/drops/{source}) ----------
+
+    private void seedDropRules() {
+        int[][] chances = {{50}, {35}, {20}, {40}};
+        DropSource[] sources = {DropSource.BOTTLE_GOLD, DropSource.BOTTLE_SILVER, DropSource.BOTTLE_BRONZE, DropSource.DUEL_WIN};
+        for (int i = 0; i < sources.length; i++) {
+            if (dropRuleRepository.findBySource(sources[i]).isEmpty()) {
+                dropRuleRepository.save(new DropRule(sources[i], chances[i][0]));
+            }
+        }
     }
 
     // ---------- Achievements ----------

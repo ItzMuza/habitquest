@@ -1,12 +1,15 @@
 package com.habitquest.service;
 
 import com.habitquest.api.dto.AchievementDto;
+import com.habitquest.api.dto.ApiDtos.ToggleResult;
 import com.habitquest.dto.*;
 import com.habitquest.model.AppUser;
 import com.habitquest.model.Habit;
 import com.habitquest.model.HabitLog;
 import com.habitquest.repository.HabitLogRepository;
+import com.habitquest.model.ItemType;
 import com.habitquest.repository.HabitRepository;
+import com.habitquest.repository.MissedDayRepository;
 import com.habitquest.repository.ReadingLogRepository;
 import com.habitquest.util.LevelUtil;
 import com.habitquest.util.StreakUtil;
@@ -30,6 +33,8 @@ public class HabitService {
     private final ReadingLogRepository readingLogRepository;
     private final UserService userService;
     private final AchievementService achievementService;
+    private final MissedDayRepository missedDayRepository;
+    private final ItemService itemService;
 
     // ---------- CRUD ----------
 
@@ -48,6 +53,8 @@ public class HabitService {
     public void create(AppUser user, HabitForm form) {
         Habit habit = new Habit();
         habit.setUser(user);
+        // a new habit cannot be missed before it existed
+        habit.setLastSettledDate(LocalDate.now().minusDays(1));
         apply(habit, form);
         habitRepository.save(habit);
     }
@@ -86,27 +93,35 @@ public class HabitService {
 
     /**
      * Checks today's habit, or un-checks it if it was already done (and takes the XP back).
+     * A ready Sword doubles the XP of the habit that is completed next.
      * Returns the achievements that this action unlocked (empty when un-checking).
      */
     @Transactional
-    public List<AchievementDto> toggleToday(AppUser user, Long habitId) {
+    public ToggleResult toggleToday(AppUser user, Long habitId) {
         Habit habit = getOwned(user, habitId);
         LocalDate today = LocalDate.now();
         Optional<HabitLog> existing = logRepository.findByHabitAndLogDate(habit, today);
 
         if (existing.isPresent()) {
-            logRepository.delete(existing.get());
-            userService.addXp(user.getId(), -existing.get().getXpEarned());
-            return List.of();
-        } else {
-            HabitLog log = new HabitLog();
-            log.setHabit(habit);
-            log.setLogDate(today);
-            log.setXpEarned(habit.getXpReward());
-            logRepository.save(log);
-            userService.addXp(user.getId(), habit.getXpReward());
-            return achievementService.checkAndUnlock(user);
+            HabitLog log = existing.get();
+            logRepository.delete(log);
+            userService.addXp(user.getId(), -log.getXpEarned());
+            // the habit was done with a Sword: give the Sword back
+            if (log.getXpEarned() > habit.getXpReward()) {
+                itemService.grant(user, ItemType.SWORD, "Returned");
+            }
+            return new ToggleResult(List.of(), false, 0);
         }
+
+        boolean sword = itemService.consumeArmedSword(user);
+        int xp = habit.getXpReward() * (sword ? 2 : 1);
+        HabitLog log = new HabitLog();
+        log.setHabit(habit);
+        log.setLogDate(today);
+        log.setXpEarned(xp);
+        logRepository.save(log);
+        userService.addXp(user.getId(), xp);
+        return new ToggleResult(achievementService.checkAndUnlock(user), sword, xp);
     }
 
     // ---------- Dashboard ----------
@@ -129,6 +144,8 @@ public class HabitService {
         Set<LocalDate> activeDays = new HashSet<>(logRepository.findLogDates(user, today.minusDays(365)));
         // Days with logged reading also count as "showing up"
         activeDays.addAll(readingLogRepository.findLogDates(user, today.minusDays(365)));
+        // Days saved with Armor also count as "showing up"
+        activeDays.addAll(missedDayRepository.findProtectedDates(user, today.minusDays(365)));
 
         List<DayCell> week = new ArrayList<>();
         for (int i = 6; i >= 0; i--) {

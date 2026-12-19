@@ -9,6 +9,10 @@ import Quiz from './pages/Quiz';
 import Profile from './pages/Profile';
 import Achievements from './pages/Achievements';
 import ComingSoon from './pages/ComingSoon';
+import Inventory from './pages/Inventory';
+import Arena from './pages/Arena';
+import DuelPage from './pages/DuelPage';
+import DuelPlay from './pages/DuelPlay';
 
 /** Pages for logged-in users: top navigation + the page itself. */
 function Protected() {
@@ -39,7 +43,10 @@ export default function App() {
         <Route path="/library/:id/quiz" element={<Quiz />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/achievements" element={<Achievements />} />
-        <Route path="/arena" element={<ComingSoon title="Duel Arena" />} />
+        <Route path="/arena" element={<Arena />} />
+        <Route path="/arena/:id" element={<DuelPage />} />
+        <Route path="/arena/:id/play" element={<DuelPlay />} />
+        <Route path="/inventory" element={<Inventory />} />
         <Route path="/feed" element={<ComingSoon title="Community Feed" />} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

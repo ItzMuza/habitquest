@@ -1,5 +1,7 @@
 package com.habitquest.api.dto;
 
+import com.habitquest.api.dto.ItemDtos.ItemDropDto;
+
 import java.util.List;
 
 /** All JSON shapes of the quiz, in one file. */
@@ -25,5 +27,5 @@ public final class QuizDtos {
 
     public record QuizResultDto(int correct, int total, String medal, String medalLabel,
                                 int xpAwarded, boolean passed, List<ReviewDto> review,
-                                List<AchievementDto> newAchievements) {}
+                                List<AchievementDto> newAchievements, ItemDropDto droppedItem) {}
 }

@@ -27,6 +27,7 @@ public class AchievementService {
     private final UserBookRepository userBookRepository;
     private final UserRepository userRepository;
     private final UserService userService;
+    private final MissedDayRepository missedDayRepository;
 
     /** Current value of every counter an achievement can track. */
     @Transactional(readOnly = true)
@@ -47,10 +48,11 @@ public class AchievementService {
         return m;
     }
 
-    /** Days with a completed habit or a reading session. */
+    /** Days with a completed habit or a reading session, plus days that Armor protected. */
     public Set<LocalDate> activeDays(AppUser user, LocalDate today) {
         Set<LocalDate> days = new HashSet<>(habitLogRepository.findLogDates(user, today.minusDays(365)));
         days.addAll(readingLogRepository.findLogDates(user, today.minusDays(365)));
+        days.addAll(missedDayRepository.findProtectedDates(user, today.minusDays(365)));
         return days;
     }
 

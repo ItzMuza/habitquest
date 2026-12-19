@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -44,6 +45,12 @@ public class Habit {
 
     @OneToMany(mappedBy = "habit", cascade = CascadeType.REMOVE)
     private List<HabitLog> logs = new ArrayList<>();
+
+    @OneToMany(mappedBy = "habit", cascade = CascadeType.REMOVE)
+    private List<MissedDay> missedDays = new ArrayList<>();
+
+    /** Last day that was already checked for a missed habit. Null for habits created before penalties existed. */
+    private LocalDate lastSettledDate;
 
     public boolean isDueOn(DayOfWeek day) {
         return "ALL".equals(repeatDays) || Arrays.asList(repeatDays.split(",")).contains(day.name());

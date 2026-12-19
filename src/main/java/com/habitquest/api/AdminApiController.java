@@ -1,8 +1,11 @@
 package com.habitquest.api;
 
 import com.habitquest.model.Book;
+import com.habitquest.model.DropRule;
+import com.habitquest.model.DropSource;
 import com.habitquest.model.QuizQuestion;
 import com.habitquest.repository.BookRepository;
+import com.habitquest.repository.DropRuleRepository;
 import com.habitquest.repository.QuizQuestionRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -25,6 +28,7 @@ public class AdminApiController {
 
     private final BookRepository bookRepository;
     private final QuizQuestionRepository questionRepository;
+    private final DropRuleRepository dropRuleRepository;
 
     @Getter
     @Setter
@@ -37,6 +41,24 @@ public class AdminApiController {
         private List<String> options = new ArrayList<>();
 
         private int correctIndex;
+    }
+
+    /** Drop chances of items, in percent. */
+    @GetMapping("/drops")
+    public List<DropRule> drops() {
+        return dropRuleRepository.findAll();
+    }
+
+    public record DropForm(int chancePercent) {}
+
+    @PutMapping("/drops/{source}")
+    public DropRule setDrop(@PathVariable DropSource source, @RequestBody DropForm form) {
+        if (form.chancePercent() < 0 || form.chancePercent() > 100) {
+            throw new BadRequestException("The chance must be between 0 and 100");
+        }
+        DropRule rule = dropRuleRepository.findBySource(source).orElseGet(() -> new DropRule(source, 0));
+        rule.setChancePercent(form.chancePercent());
+        return dropRuleRepository.save(rule);
     }
 
     @GetMapping("/books/{bookId}/questions")

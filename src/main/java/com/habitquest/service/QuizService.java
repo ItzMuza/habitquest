@@ -2,6 +2,7 @@ package com.habitquest.service;
 
 import com.habitquest.api.BadRequestException;
 import com.habitquest.api.dto.AchievementDto;
+import com.habitquest.api.dto.ItemDtos.ItemDropDto;
 import com.habitquest.api.dto.QuizDtos.*;
 import com.habitquest.model.*;
 import com.habitquest.repository.QuizAttemptRepository;
@@ -33,6 +34,7 @@ public class QuizService {
     private final QuizAttemptRepository attemptRepository;
     private final UserService userService;
     private final AchievementService achievementService;
+    private final ItemService itemService;
 
     // ---------- Start ----------
 
@@ -120,9 +122,13 @@ public class QuizService {
         List<AchievementDto> unlocked = medal != null
                 ? achievementService.checkAndUnlock(user) : List.of();
 
+        // a broken bottle can drop a random item (the chance depends on the medal and is set in the database)
+        ItemDropDto drop = medal == null ? null
+                : itemService.rollDrop(user, DropSource.valueOf("BOTTLE_" + medal.name())).map(ItemDropDto::of).orElse(null);
+
         return new QuizResultDto(correct, QUESTIONS_PER_QUIZ,
                 medal == null ? null : medal.name(), medal == null ? null : medal.getLabel(),
-                xp, medal != null, review, unlocked);
+                xp, medal != null, review, unlocked, drop);
     }
 
     // ---------- Helpers ----------

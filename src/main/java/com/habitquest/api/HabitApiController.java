@@ -5,6 +5,8 @@ import com.habitquest.api.dto.ApiDtos.ToggleResult;
 import com.habitquest.dto.HabitForm;
 import com.habitquest.model.AppUser;
 import com.habitquest.service.HabitService;
+import com.habitquest.service.ItemService;
+import com.habitquest.service.PenaltyService;
 import com.habitquest.service.LibraryService;
 import com.habitquest.service.UserService;
 import jakarta.validation.Valid;
@@ -22,11 +24,15 @@ public class HabitApiController {
     private final HabitService habitService;
     private final LibraryService libraryService;
     private final UserService userService;
+    private final PenaltyService penaltyService;
+    private final ItemService itemService;
 
     @GetMapping("/dashboard")
     public DashboardDto dashboard(Principal principal) {
         AppUser user = userService.getByUsername(principal.getName());
-        return DashboardDto.of(habitService.dashboard(principal.getName()), libraryService.summary(user));
+        penaltyService.settle(user); // take XP for habits missed on days that are over
+        return DashboardDto.of(habitService.dashboard(principal.getName()), libraryService.summary(user),
+                itemService.summary(user), penaltyService.protectable(user));
     }
 
     @PostMapping("/habits")
@@ -46,6 +52,6 @@ public class HabitApiController {
 
     @PostMapping("/habits/{id}/toggle")
     public ToggleResult toggle(@PathVariable Long id, Principal principal) {
-        return new ToggleResult(habitService.toggleToday(userService.getByUsername(principal.getName()), id));
+        return habitService.toggleToday(userService.getByUsername(principal.getName()), id);
     }
 }

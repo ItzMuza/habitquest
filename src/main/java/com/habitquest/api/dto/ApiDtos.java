@@ -1,5 +1,7 @@
 package com.habitquest.api.dto;
 
+import com.habitquest.api.dto.ItemDtos.ItemsSummaryDto;
+import com.habitquest.api.dto.ItemDtos.MissedDto;
 import com.habitquest.dto.DashboardData;
 import com.habitquest.dto.DayCell;
 import com.habitquest.dto.LibraryView;
@@ -81,8 +83,10 @@ public final class ApiDtos {
                                int doneCount, int totalCount, int remaining, int streak,
                                List<DayDto> week, long weekCompleted,
                                int level, String levelTitle, int xp, int xpIntoLevel, int xpPerLevel,
-                               int xpToNext, int progressPercent, ReadingDto reading) {
-        public static DashboardDto of(DashboardData d, ReadingSummary reading) {
+                               int xpToNext, int progressPercent, ReadingDto reading,
+                               ItemsSummaryDto items, List<MissedDto> missed) {
+        public static DashboardDto of(DashboardData d, ReadingSummary reading,
+                                      ItemsSummaryDto items, List<MissedDto> missed) {
             List<HabitDto> habits = d.getRows().stream().map(r -> {
                 Habit h = r.getHabit();
                 return new HabitDto(h.getId(), h.getName(), h.getDescription(), h.getIcon(),
@@ -92,9 +96,10 @@ public final class ApiDtos {
                     d.getTotalCount(), d.getRemaining(), d.getStreak(),
                     d.getWeek().stream().map(DayDto::of).toList(), d.getWeekCompleted(),
                     d.getLevel(), d.getLevelTitle(), d.getXp(), d.getXpIntoLevel(), d.getXpPerLevel(),
-                    d.getXpToNext(), d.getProgressPercent(), ReadingDto.of(reading));
+                    d.getXpToNext(), d.getProgressPercent(), ReadingDto.of(reading), items, missed);
         }
     }
 
-    public record ToggleResult(List<AchievementDto> newAchievements) {}
+    /** swordUsed = a ready Sword doubled the XP of this habit; xpEarned = XP for it. */
+    public record ToggleResult(List<AchievementDto> newAchievements, boolean swordUsed, int xpEarned) {}
 }

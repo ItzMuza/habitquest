@@ -8,6 +8,7 @@ import BookCover from '../components/BookCover';
 import MedalIcon from '../components/MedalIcon';
 import Mascot from '../components/Mascot';
 import ProgressBar from '../components/ProgressBar';
+import ItemIcon from '../components/ItemIcon';
 
 const MESSAGES = {
   GOLD: 'Perfect! Every answer was right.',
@@ -139,6 +140,13 @@ export default function Quiz() {
               <h1>{result.correct} of {result.total} correct</h1>
               <p className="muted">{MESSAGES[result.medal]}</p>
               <div className="pill pill-green big-pill">+{result.xpAwarded} XP</div>
+              {result.droppedItem && (
+                <div className="drop">
+                  <ItemIcon type={result.droppedItem.type} size={44} />
+                  <div><b>The bottle dropped {result.droppedItem.type === 'ARMOR' ? 'an Armor' : 'a Sword'}!</b>
+                    <div className="muted small">Find it in your inventory.</div></div>
+                </div>
+              )}
             </>
           ) : (
             <>
